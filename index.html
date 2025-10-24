@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tiranga Designer — 32 Styles + Realistic Ashoka Chakra</title>
+<style>
+  :root{--saffron:#FF9933; --white:#ffffff; --green:#138808; --navy:#000080}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:#0b0f14;color:#e7eefc}
+  .wrap{max-width:1200px;margin:18px auto;padding:18px}
+  h1{margin:0 0 12px;font-size:20px}
+  .panel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0f1720;padding:12px;border-radius:10px;border:1px solid #213047}
+  .panel input[type=text],.panel select,.panel input[type=range]{background:#07101a;border:1px solid #1b2a3f;color:inherit;padding:8px 10px;border-radius:8px}
+  .btn{background:#133250;border:1px solid #224063;color:#eaf2ff;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+  .card{position:relative;background:#08121a;border-radius:12px;padding:12px;border:1px solid #203141;overflow:hidden}
+  .badge{position:absolute;left:12px;top:12px;background:#0e2335;padding:6px 8px;border-radius:999px;font-size:12px;border:1px solid #26405b}
+  .actions{position:absolute;right:12px;top:10px;display:flex;gap:8px}
+  .icon-btn{background:#0f2436;border:1px solid #223f57;color:#dff0ff;padding:6px 8px;border-radius:8px;cursor:pointer}
+
+  /* text design */
+  .nameWrap{position:relative;display:flex;align-items:center;justify-content:center;padding:18px 6px}
+  .tirangaText{font-weight:900;font-size:clamp(32px,5.5vw,56px);line-height:1;color:transparent;-webkit-background-clip:text;background-clip:text;text-align:center}
+  .chakraOverlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .sub{font-size:12px;text-align:center;opacity:.8;margin-top:6px}
+
+  /* flag styles */
+  .flagBox{display:flex;align-items:center;justify-content:center;padding:12px}
+  .flag{position:relative;width:320px;height:190px;border:2px solid #000;background:linear-gradient(to bottom,var(--saffron) 0 33.33%,var(--white) 33.33% 66.66%,var(--green) 66.66%);overflow:hidden;border-radius:4px;transform:perspective(700px)}
+  .pole{position:absolute;left:-10px;top:-10px;bottom:-10px;width:8px;background:linear-gradient(180deg,#b1b1b1,#6e6e6e);box-shadow:inset 0 0 6px rgba(0,0,0,.4)}
+  .flag .chakraSvg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px}
+  .ripple{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--slices,24),1fr)}
+  .ripple span{display:block}
+  .ripple i{display:block;height:100%;background:linear-gradient(to bottom,var(--saffron) 0 33.33%,var(--white) 33.33% 66.66%,var(--green) 66.66%)}
+  .flag.wave .ripple i{animation:flagWave var(--speed,2.4s) ease-in-out infinite}
+  @keyframes flagWave{0%,100%{transform:translateY(calc(var(--amp,6)*-1px))}50%{transform:translateY(calc(var(--amp,6)*1px))}}
+
+  /* small helpers */
+  .note{font-size:12px;opacity:.7;margin-top:10px}
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🇮🇳 Tiranga Designer — 32 Styles (Realistic Ashoka Chakra + Downloads)</h1>
+    <div class="panel">
+      <label>Naam:</label>
+      <input id="nameInput" type="text" placeholder="Apna naam likho" value="BHARAT">
+      <label>Font:</label>
+      <select id="fontSelect"><option value="Poppins,system-ui,sans-serif">Poppins</option><option value="Oswald,Impact,system-ui">Oswald</option><option value="Montserrat,system-ui">Montserrat</option><option value="Inter,system-ui" selected>Inter</option></select>
+      <label>Size</label>
+      <input id="sizeRange" type="range" min="28" max="110" value="56">
+      <span id="sizeVal">56px</span>
+      <label>Letter</label>
+      <input id="lsRange" type="range" min="-2" max="8" value="1">
+      <span id="lsVal">1px</span>
+      <button class="btn" id="toggleShadow">Toggle Shadow</button>
+      <button class="btn" id="downloadAll">Download All Visible</button>
+    </div>
+
+    <h2 style="margin-top:14px">Text Tiranga Designs (24)</h2>
+    <div id="textGrid" class="grid"></div>
+
+    <h2 style="margin-top:18px">Lahrata Hua Tiranga — Waving Flags (8)</h2>
+    <div id="flagGrid" class="grid"></div>
+
+    <div class="note">Tip: Har card ka ⬇ button ussi card ka PNG download karega. "Download All Visible" se saare cards sequentially download ho jayenge.</div>
+  </div>
+
+  <!-- html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    // Utilities
+    const q = s => document.querySelector(s);
+    const nameInput = q('#nameInput');
+    const fontSelect = q('#fontSelect');
+    const sizeRange = q('#sizeRange');
+    const lsRange = q('#lsRange');
+    const sizeVal = q('#sizeVal');
+    const lsVal = q('#lsVal');
+    const toggleShadowBtn = q('#toggleShadow');
+    const downloadAllBtn = q('#downloadAll');
+    const textGrid = q('#textGrid');
+    const flagGrid = q('#flagGrid');
+
+    let shadowOn = false;
+
+    // TEXT VARIANTS (24)
+    const TEXT_VARIANTS = [
+      {label:'Horizontal', f:(t)=>({bg:`linear-gradient(to bottom,var(--saffron) 0 33.33%, var(--white) 33.33% 66.66%, var(--green) 66.66%)`})},
+      {label:'Vertical', f:(t)=>({bg:`linear-gradient(90deg,var(--saffron) 0 33.33%, var(--white) 33.33% 66.66%, var(--green) 66.66%)`})},
+      {label:'Diagonal 45', f:()=>({bg:`linear-gradient(45deg,var(--saffron),var(--white),var(--green))`})},
+      {label:'Diagonal 135', f:()=>({bg:`linear-gradient(135deg,var(--saffron),var(--white),var(--green))`})},
+      {label:'Thin Stripes', f:()=>({bg:`repeating-linear-gradient(90deg,var(--saffron) 0 12px,var(--white) 12px 24px,var(--green) 24px 36px)`})},
+      {label:'Thick Stripes', f:()=>({bg:`repeating-linear-gradient(90deg,var(--saffron) 0 28px,var(--white) 28px 56px,var(--green) 56px 84px)`})},
+      {label:'Wave Pattern', f:()=>({bg:`repeating-linear-gradient(90deg,var(--saffron) 0 18px,var(--white) 18px 36px,var(--green) 36px 54px)`, animate:true})},
+      {label:'Fabric Texture', f:()=>({bg:`linear-gradient(90deg,var(--saffron),var(--white),var(--green)), repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, rgba(255,255,255,.06) 2px 4px)`, blend:'overlay'})},
+      {label:'Metallic', f:()=>({bg:`linear-gradient(120deg, rgba(255,255,255,.6), rgba(255,255,255,0) 20% 80%, rgba(255,255,255,.6)), linear-gradient(90deg,var(--saffron),var(--white),var(--green))`, blend:'screen'})},
+      {label:'Chakra Overlay', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, chakra:true})},
+      {label:'Animated Gradient', f:()=>({bg:`linear-gradient(90deg,var(--saffron),var(--white),var(--green))`, animateMove:true})},
+      {label:'Outline Stroke', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, stroke:2})},
+      {label:'Bold Outline', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, stroke:3})},
+      {label:'Emboss', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, shadow:'emboss'})},
+      {label:'Deboss', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, shadow:'deboss'})},
+      {label:'Glass', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green)), linear-gradient(120deg, rgba(255,255,255,.45), rgba(255,255,255,0) 60%)`, blend:'overlay'})},
+      {label:'Halftone', f:()=>({bg:`radial-gradient(circle at 20% 30%, rgba(255,255,255,.35) 0 2px, transparent 2px 12px), linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, blend:'overlay'})},
+      {label:'Checker', f:()=>({bg:`repeating-linear-gradient( to right, var(--saffron) 0 30px, var(--white) 30px 60px, var(--green) 60px 90px ), repeating-linear-gradient( to bottom, rgba(0,0,0,.08) 0 15px, rgba(255,255,255,.08) 15px 30px)`, blend:'multiply'})},
+      {label:'Sunburst', f:()=>({bg:`repeating-conic-gradient(from 0deg, var(--saffron) 0 10deg, var(--white) 10deg 20deg, var(--green) 20deg 30deg)`})},
+      {label:'Pinstripe Diag', f:()=>({bg:`repeating-linear-gradient(45deg,var(--saffron) 0 12px,var(--white) 12px 24px,var(--green) 24px 36px)`})},
+      {label:'Glow', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, glow:true})},
+      {label:'Neon Edge', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, neon:true})},
+      {label:'Grain', f:()=>({bg:`linear-gradient(180deg,var(--saffron),var(--white),var(--green))`, grain:true})},
+    ];
+
+    // FLAG VARIANTS (8)
+    const FLAG_VARIANTS = [
+      {label:'Gentle Breeze', amp:4, speed:3.2, tilt:4, slices:20, shine:.18, pole:true},
+      {label:'Steady Wind', amp:6, speed:2.4, tilt:6, slices:24, shine:.22, pole:true},
+      {label:'Strong Gust', amp:9, speed:1.8, tilt:8, slices:28, shine:.25, pole:true},
+      {label:'Stormy', amp:12, speed:1.2, tilt:10, slices:32, shine:.28, pole:true},
+      {label:'Silk Flow', amp:5, speed:2.8, tilt:0, slices:26, shine:.3, pole:false},
+      {label:'Ripple Fast', amp:7, speed:1.6, tilt:2, slices:30, shine:.2, pole:false},
+      {label:'Parade', amp:8, speed:2.1, tilt:12, slices:22, shine:.26, pole:true},
+      {label:'Calm Pride', amp:3, speed:3.6, tilt:0, slices:18, shine:.15, pole:false},
+    ];
+
+    // Create realistic Ashoka Chakra SVG element with 24 spokes
+    function makeChakraSVG(size, strokeWidth=3){
+      const xmlns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(xmlns,'svg');
+      svg.setAttribute('viewBox','0 0 120 120');
+      svg.setAttribute('width',size);
+      svg.setAttribute('height',size);
+      svg.setAttribute('class','chakraSvg');
+
+      // outer rim
+      const rim = document.createElementNS(xmlns,'circle');
+      rim.setAttribute('cx','60'); rim.setAttribute('cy','60'); rim.setAttribute('r','34');
+      rim.setAttribute('fill','none'); rim.setAttribute('stroke',getComputedStyle(document.documentElement).getPropertyValue('--navy')||'#000080');
+      rim.setAttribute('stroke-width',strokeWidth);
+      svg.appendChild(rim);
+
+      // hub
+      const hub = document.createElementNS(xmlns,'circle');
+      hub.setAttribute('cx','60'); hub.setAttribute('cy','60'); hub.setAttribute('r','4');
+      hub.setAttribute('fill',getComputedStyle(document.documentElement).getPropertyValue('--navy')||'#000080');
+      svg.appendChild(hub);
+
+      // 24 spokes
+      for(let i=0;i<24;i++){
+        const angle = (i*(360/24)) * Math.PI/180;
+        const x1 = 60 + Math.cos(angle)*4; // from hub radius
+        const y1 = 60 + Math.sin(angle)*4;
+        const x2 = 60 + Math.cos(angle)*30; // to near rim
+        const y2 = 60 + Math.sin(angle)*30;
+        const line = document.createElementNS(xmlns,'line');
+        line.setAttribute('x1',x1); line.setAttribute('y1',y1); line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+        line.setAttribute('stroke',getComputedStyle(document.documentElement).getPropertyValue('--navy')||'#000080');
+        line.setAttribute('stroke-width',1.6);
+        svg.appendChild(line);
+      }
+
+      // small ticks between spokes (optional decorative)
+      for(let i=0;i<24;i++){
+        const angle = (i*(360/24) + 7.5) * Math.PI/180;
+        const ix = 60 + Math.cos(angle)*33; const iy = 60 + Math.sin(angle)*33;
+        const tick = document.createElementNS(xmlns,'circle');
+        tick.setAttribute('cx',ix); tick.setAttribute('cy',iy); tick.setAttribute('r',1.2);
+        tick.setAttribute('fill',getComputedStyle(document.documentElement).getPropertyValue('--navy')||'#000080');
+        svg.appendChild(tick);
+      }
+
+      return svg;
+    }
+
+    // download helper using html2canvas
+    async function downloadNode(node, filename){
+      // temporarily set white background for flag/text clarity
+      const origBg = node.style.backgroundColor;
+      node.style.backgroundColor = '#00000000';
+      const canvas = await html2canvas(node, {backgroundColor:null,useCORS:true,scale:2});
+      node.style.backgroundColor = origBg;
+      const link = document.createElement('a');
+      link.download = filename || 'tiranga.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function downloadAllVisible(){
+      const cards = [...document.querySelectorAll('.card')];
+      for(let i=0;i<cards.length;i++){
+        const c = cards[i];
+        await downloadNode(c, `tiranga-${i+1}-${Date.now()}.png`);
+        // small pause to avoid locking browser
+        await new Promise(r=>setTimeout(r,300));
+      }
+    }
+
+    // helpers to create nodes
+    function createTextCard(v, text, font, px, lspace){
+      const card = document.createElement('div'); card.className='card';
+      const badge = document.createElement('span'); badge.className='badge'; badge.textContent=v.label; card.appendChild(badge);
+      const actions = document.createElement('div'); actions.className='actions';
+      const dl = document.createElement('button'); dl.className='icon-btn'; dl.title='Download'; dl.textContent='⬇'; dl.addEventListener('click',()=>downloadNode(card, `${slugify(v.label)}-${slugify(text)}.png`));
+      actions.appendChild(dl); card.appendChild(actions);
+
+      const wrap = document.createElement('div'); wrap.className='nameWrap';
+      const txt = document.createElement('div'); txt.className='tirangaText'; txt.textContent = text; txt.style.fontFamily = font; txt.style.fontSize = px+'px'; txt.style.letterSpacing = lspace+'px';
+      // apply bg
+      if(v.bg) txt.style.backgroundImage = v.bg;
+      if(v.blend) txt.style.backgroundBlendMode = v.blend;
+      if(v.animate) { txt.style.backgroundSize = '160% 100%'; txt.style.animation = 'moveBg 6s linear infinite'; }
+      if(v.animateMove){ txt.style.backgroundSize = '300% 100%'; txt.style.animation = 'moveBgX 5s ease-in-out infinite'; }
+      if(v.stroke) txt.style.webkitTextStroke = v.stroke+'px rgba(0,0,0,0.35)';
+      if(v.shadow==='emboss') txt.style.textShadow = '0 2px 0 rgba(255,255,255,.2), 0 -2px 0 rgba(0,0,0,.35)';
+      if(v.shadow==='deboss') txt.style.textShadow = '0 -1px 0 rgba(255,255,255,.25), 0 2px 0 rgba(0,0,0,.6)';
+      if(v.glow) txt.style.textShadow = '0 0 10px rgba(255,255,255,.35), 0 10px 18px rgba(0,0,0,.45)';
+      if(v.neon) txt.style.textShadow = '0 0 6px rgba(255,255,255,.8), 0 0 18px rgba(255,255,255,.5)';
+
+      wrap.appendChild(txt);
+
+      // Chakra overlay for variants that need it (or always show small chakra in center of white band)
+      const chakraWrap = makeChakraSVG(64,3);
+      chakraWrap.style.position='absolute'; chakraWrap.style.left='50%'; chakraWrap.style.top='50%'; chakraWrap.style.transform='translate(-50%,-50%)'; chakraWrap.style.pointerEvents='none'; chakraWrap.style.opacity='1';
+      // We'll show chakra for overlay variants and also for general cards (centered)
+      wrap.appendChild(chakraWrap);
+      card.appendChild(wrap);
+
+      const sub = document.createElement('div'); sub.className='sub'; sub.textContent='Tiranga text'; card.appendChild(sub);
+      return card;
+    }
+
+    function createFlagCard(conf){
+      const card = document.createElement('div'); card.className='card';
+      const badge = document.createElement('span'); badge.className='badge'; badge.textContent = conf.label; card.appendChild(badge);
+      const actions = document.createElement('div'); actions.className='actions';
+      const dl = document.createElement('button'); dl.className='icon-btn'; dl.title='Download'; dl.textContent='⬇'; dl.addEventListener('click',()=>downloadNode(card, `${slugify(conf.label)}-flag.png`));
+      actions.appendChild(dl); card.appendChild(actions);
+
+      const box = document.createElement('div'); box.className='flagBox';
+      const flag = document.createElement('div'); flag.className='flag wave';
+      flag.style.setProperty('--amp', conf.amp);
+      flag.style.setProperty('--speed', conf.speed+'s');
+      flag.style.setProperty('--tilt', conf.tilt+'deg');
+      flag.style.setProperty('--slices', conf.slices);
+      flag.style.setProperty('--saffron', getComputedStyle(document.documentElement).getPropertyValue('--saffron')||'#FF9933');
+      flag.style.setProperty('--white', getComputedStyle(document.documentElement).getPropertyValue('--white')||'#ffffff');
+      flag.style.setProperty('--green', getComputedStyle(document.documentElement).getPropertyValue('--green')||'#138808');
+      flag.style.setProperty('--shine', conf.shine);
+
+      if(conf.pole){ const pole=document.createElement('div'); pole.className='pole'; flag.appendChild(pole); }
+      // chakra
+      const chakraSvg = makeChakraSVG(64,3);
+      chakraSvg.style.position='absolute'; chakraSvg.style.left='50%'; chakraSvg.style.top='50%'; chakraSvg.style.transform='translate(-50%,-50%)'; chakraSvg.style.pointerEvents='none'; chakraSvg.style.opacity='1'; chakraSvg.classList.add('chakraSvg');
+      flag.appendChild(chakraSvg);
+
+      // ripple slices
+      const ripple = document.createElement('div'); ripple.className='ripple'; ripple.style.gridTemplateColumns = `repeat(${conf.slices},1fr)`;
+      for(let i=0;i<conf.slices;i++){
+        const s = document.createElement('span'); const bar = document.createElement('i');
+        bar.style.animationDelay = (i*(conf.speed/conf.slices))+'s';
+        s.appendChild(bar); ripple.appendChild(s);
+      }
+      flag.appendChild(ripple);
+      box.appendChild(flag);
+      card.appendChild(box);
+      const sub = document.createElement('div'); sub.className='sub'; sub.textContent='Lahrata hua Tiranga'; card.appendChild(sub);
+      return card;
+    }
+
+    function slugify(s){return String(s).toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'').slice(0,60)}
+
+    // Render everything
+    function render(){
+      sizeVal.textContent = sizeRange.value + 'px'; lsVal.textContent = lsRange.value + 'px';
+      const text = (nameInput.value||'').toUpperCase() || 'BHARAT';
+      const font = fontSelect.value; const px = parseInt(sizeRange.value,10); const lspace = parseInt(lsRange.value,10);
+
+      // build text variants
+      textGrid.innerHTML='';
+      TEXT_VARIANTS.forEach(v=>{
+        const cssObj = v.f(text);
+        const obj = {label:v.label, bg:cssObj.bg, blend:cssObj.blend, animate:cssObj.animate, animateMove:cssObj.animateMove, stroke:cssObj.stroke, shadow:cssObj.shadow, glow:cssObj.glow, neon:cssObj.neon};
+        const card = createTextCard(obj, text, font, px, lspace);
+        textGrid.appendChild(card);
+      });
+
+      // flags
+      flagGrid.innerHTML='';
+      FLAG_VARIANTS.forEach(f=>{ flagGrid.appendChild(createFlagCard(f)); });
+    }
+
+    // Attach events
+    nameInput.addEventListener('input', render);
+    fontSelect.addEventListener('change', render);
+    sizeRange.addEventListener('input', render);
+    lsRange.addEventListener('input', render);
+    toggleShadowBtn.addEventListener('click', ()=>{ shadowOn = !shadowOn; render(); });
+    downloadAllBtn.addEventListener('click', downloadAllVisible);
+
+    // initial render
+    render();
+
+    // inject animation keyframes for text
+    const moveStyle = document.createElement('style');
+    moveStyle.textContent = `@keyframes moveBg{to{background-position:-160% 0}} @keyframes moveBgX{0%,100%{background-position:0 0}50%{background-position:100% 0}}`;
+    document.head.appendChild(moveStyle);
+
+  </script>
+</body>
+</html>
